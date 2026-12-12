@@ -254,18 +254,3 @@ jobs:
             gh release delete "$OLD" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
           done
 
-      - name: Mirror .ipa to iCloud Drive
-        continue-on-error: true
-        run: |
-          # This runner IS Spec's Mac, so a local copy into iCloud Drive IS
-          # the upload (bird syncs it within seconds; no cron, no tokens).
-          # continue-on-error: a sync hiccup must never redden a build — the
-          # GitHub Release stays the canonical download.
-          DEST="$HOME/Library/Mobile Documents/com~apple~CloudDocs/IPAs"
-          mkdir -p "$DEST"
-          cp -f "out/$ASSET" "$DEST/$ASSET"
-          # Newest-only policy: drop superseded Swiftfin builds from the
-          # shared collection folder (Swiftfin prefix only — other apps'
-          # files are pruned by their own pipelines).
-          find "$DEST" -maxdepth 1 -type f -name 'Swiftfin*.ipa' ! -name "$ASSET" -delete
-          ls -lh "$DEST"
